@@ -78,7 +78,7 @@ int main()
 }
 ```
 ### 4. 别名模板（C++11）
-    考虑下面例子，我们在实际编程中经常使用到STL中的MAP，我们map的string类型的数据作为map的key，我们想根据STRING类型的KEY映射为一个string,int,long等类型的数据.
+  考虑下面例子，我们在实际编程中经常使用到STL中的MAP，我们map的string类型的数据作为map的key，我们想根据STRING类型的KEY映射为一个string,int,long等类型的数据.
 ```cpp
 typedef std::map<std::string, int> map_t;
 //...
