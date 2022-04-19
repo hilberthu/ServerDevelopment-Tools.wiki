@@ -1,6 +1,6 @@
 # 现代C++的模板概览
 ## 1. 5种不同的模板
-    在 C++ 中，我们一共可以声明5种不同的模板，分别是：类模板（class template）、函数模板（function template）、变量模板（variable template）、别名模板（alias template）、和概念（concept）。其中概念（concept）是属于C++20的范畴，我们在第6小节单独讨论。
+  在 C++ 中，我们一共可以声明5种不同的模板，分别是：类模板（class template）、函数模板（function template）、变量模板（variable template）、别名模板（alias template）、和概念（concept）。其中概念（concept）是属于C++20的范畴，我们在第6小节单独讨论。
 ### 1. 类模板
 类模板是做常用的模板形式，在stl很多的实现都是类模板，比如是他的std::vector，std::map等,示例如下
 ```cpp
@@ -130,7 +130,7 @@ list.Print();//打印"The maxsize of list is 5"
 ```
 在上面例子中，有2个模板形参，第一个是typename T,第二个是 int MAXSIZE。
 ### 2. 模板形参类型
-    在模板中，我们可以声明三种类型的 形参（Parameters），分别是：非类型模板形参（Non-type Template Parameters）、类型模板形参（Type Template Parameters）和模板模板形参（Template Template Parameters）。
+  在模板中，我们可以声明三种类型的 形参（Parameters），分别是：非类型模板形参（Non-type Template Parameters）、类型模板形参（Type Template Parameters）和模板模板形参（Template Template Parameters）。
 -     类型模板形参
     类型模板形参是最常见的形参，它是以typename为开头，表示typename修饰的变量（T）是一个类型参数。如上例中：List<int,5> list; 编译期间参数T会被替换成int。  
 -     非类型模板形参
@@ -186,10 +186,11 @@ class Map{
     C<V> value;
 };
 
-        首先Map是一个类模板，它有3个模板形参：两个类型模板形参K和V，一个模板模板形参C，C的默认值是my_array，当然C也可以换成其他的任意XXX模板，只要其他的模板长得像template<typename T> class XXX{}就好。
+  首先Map是一个类模板，它有3个模板形参：两个类型模板形参K和V，一个模板模板形参C，C的默认值是my_array，当然C也可以换成其他的任意XXX模板，只要其他的模板长得像template<typename T> class XXX{}就好。
 ## 3. 模板的一些骚操作
 ### 1. 模板特化
 我们以下面这个类模板和函数模板为例展开讨论
+```cpp
 // 类模板
 template <class T1, class T2>
 class A{
@@ -224,10 +225,11 @@ template <class T2>
 class A<int, T2>{
     ...
 };
-
+```
 
 ### 2. 模板函数重载
 函数模板虽然不能偏特化，但是可以重载（Overloading），并且可以与普通的函数一起重载。在 C++ 中，所有的函数和函数模板，只要它们拥有不同的签名（Signature），就可以在程序中共存。下列的所有函数和函数模板foo，都被认为是重载，而非重定义：
+```cpp
 template <typename T> void foo(T) {}    // #1
 template <typename T> void foo(T*) {}   // #2
 template <typename T> int foo(T) {}     // #3
@@ -236,16 +238,19 @@ template <typename T, typename U> void foo(T, U) {} // #5
 template <typename T, typename U> void foo(U, T) {} // #6
 void foo(int) {}         // #7
 void foo(float, int) {}  // #8
-
+```
 但是要注意，虽然上述 #5 和 #6 两个模板不是重定义，但在调用的时候仍有可能触发一个歧义错误，编译器有时无法决定两个函数模板哪个的重载优先级更高。
+```cpp
 foo(1);           // call #7
 foo(new int(1));  // call #2
 foo(1.0f, 1);     // call #8
 foo<int, float>(1, 1.0f);  // call #5
 foo(1, 1.0f);              // error: ambiguous
+```
 
 ### 3. 模板的显式实例化（C++ 11）
     模板的实例化分为两种：按需（或隐式）实例化（on-demand (or implicit) instantiation） 和 显示实例化（explicit instantiation），其中隐式的实例化是我们平时最常用的实例化方式。隐式实例化，或者说按需实例化，是当我们要用这个模板生成实体的时候，要创建具体对象的时候，才做的实例化。而显式实例化是告诉编译器，你帮我去实例化一个模板，但我现在还不用它创建对象，将来再用。
+```cpp
 template<class T> //函数模板实现
 void swap(T &a, T &b)
 {
@@ -254,7 +259,7 @@ void swap(T &a, T &b)
     a = b;
     b = temp;
 }
-
+```
 
 为什么要显式实例化模板呢？提高编译速度：如果仅在头文件上完全定义一个模板，则包含该头的每个编译单元最终都会针对所使用的每种不同的模板参数，编译其自己的模板的隐式副本。
 这意味着大量无用的磁盘使用和编译时间。
@@ -262,6 +267,7 @@ void swap(T &a, T &b)
 
 ### 4. 可变长模板参数（C++ 11）
     一个模板可以声明多个形参，更一般地，可以声明一个变长的形参列表，称为 "template parameter pack"，这个变长形参列表可以接受 0 个或多个非类型常量、类型、或模板作为模板实参。变长形参列表必须出现在所有模板形参的最后。
+```cpp
 template <typename T, typename U> struct TemplateWithTwoParameters {};
 
 // variadic template, "Args" is called template parameter pack
@@ -272,7 +278,7 @@ template <template <typename T> typename... Args> struct VariadicTemplate3 {};
 VariadicTemplate1<1, 2, 3>();
 VariadicTemplate2<1, int>();
 VariadicTemplate3<>();
-
+```
     例子：可变长参数模板中，变长参数包无法如同一般参数在类或函数中使用； 因此典型的手法是以递归的方法取出可用参数：
 
     printf 会不断地递归调用自身：函数参数包 args... 在调用时， 会被模板类别匹配分离为 T value和 Args... args。 直到 args... 变为空参数，则会与简单的 printf(const char *s) 形成匹配，退出递归。
@@ -299,7 +305,8 @@ VariadicTemplate3<>();
 * 所有过程发生在编译期间，由编译器驱动。
 * 操作对象是类型和常量，没有变量
 ### 2. 最简单的元编程例子
-`template<typename T>
+```cpp
+template<typename T>
 class Vector
 {
 public:
@@ -321,10 +328,12 @@ int main()
  std::map<int, int> m1;
  algo(v1);
  algo(m1);
-}`
+}
+```
 
 ### 3. 用模板元编程提高运行时效率
-`#include<iostream>
+```cpp
+#include<iostream>
 #include<time.h>
 #include<windows.h>
 /*
@@ -368,7 +377,8 @@ int main(int argc, char * args[]) {
     cout << (double)(b - a) / CLK_TCK << "ms" << endl;
     cin.get();
     return 0;
-}`
+}
+```
 
 ![image](https://user-images.githubusercontent.com/5734402/163972370-1435c3ce-4158-4d7f-b4e0-0bf0043b8ccd.png)
 
@@ -376,7 +386,8 @@ int main(int argc, char * args[]) {
 从程序的运行结果上看，第一种方式所消耗的时间几乎为0
 
 ### 4. 用模板元编程进行类型运算
-`#include <iostream>
+```cpp
+#include <iostream>
  
 template<bool c, typename Then, typename Else> 
 class 
@@ -415,6 +426,7 @@ typedef IF_<sizeof(short)==len, short,
  
 * 如果sizeof(long long) == 4, 上面的表达式返回long long, 否则返回void
 程序输出结果：4。
-*/`
+*/
+```
 
 
